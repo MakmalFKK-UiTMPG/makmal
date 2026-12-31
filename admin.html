@@ -68,6 +68,8 @@
         .btn-lulus { background-color: #27ae60; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; }
         .btn-tolak { background-color: #c0392b; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; margin-left: 3px; }
         .btn-detail { background-color: #2980b9; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px; font-weight: bold; margin-left: 3px; }
+        .btn-pulang { background-color: #4f46e5; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px; font-weight: bold; margin-left: 3px; }
+        .btn-pulang:hover { background-color: #4338ca; }
         .btn-cetak-row { background-color: #8e44ad; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px; font-weight: bold; margin-left: 3px; }
         .btn-batal { background-color: #f39c12; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px; font-weight: bold; margin-left: 3px; }
         .btn-padam { background-color: #c0392b; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 4px; font-weight: bold; margin-left: 3px; }
@@ -79,6 +81,11 @@
         
         .komposisi-list { margin: 0; padding-left: 15px; font-size: 12px; }
         .tarikh-badge { font-size: 11px; color: #7f8c8d; display: block; margin-top: 2px; }
+        .pulang-badge { display: inline-block; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+        .pulang-lengkap { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+        .pulang-sebahagian { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .pulang-rosak { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .pulang-belum { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
         /* KOTAK CARIAN NO. ID, NAMA & PENYELIA BAHAN & RADAS */
         .search-container-bahan { background: white; padding: 12px 15px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -193,7 +200,7 @@
                         <th>No. ID</th>
                         <th>Tujuan</th>
                         <th>Penyelia</th>
-                        <th width="12%">Status & Tarikh</th>
+                        <th width="14%">Status & Pemulangan</th>
                         <th>Tindakan & WhatsApp</th>
                     </tr>
                 </thead>
@@ -225,6 +232,53 @@
                 <span class="close-modal" onclick="tutupModal()">&times;</span>
                 <h3 style="color:#2c3e50; border-bottom:2px solid #16a085; padding-bottom:5px; margin-top:0;">📋 Perincian Permohonan</h3>
                 <div id="isiModal"></div>
+            </div>
+        </div>
+
+        <!-- MODAL PENGESAHAN PEMULANGAN (BAHAGIAN F - STAF MAKMAL SAHAJA) -->
+        <div id="modalPemulangan" class="modal">
+            <div class="modal-content" style="max-width:520px;">
+                <span class="close-modal" onclick="tutupModalPemulangan()">&times;</span>
+                <h3 style="color:#4f46e5; border-bottom:2px solid #4f46e5; padding-bottom:6px; margin-top:0;">
+                    🔄 Bahagian F: Pengesahan Pemulangan
+                </h3>
+                <p style="font-size:12px; color:#64748b; margin-top:0;">
+                    Khusus untuk Staf / Pegawai Makmal mengesahkan pemulangan alat radas, peralatan makmal, atau baki bahan kimia.
+                </p>
+
+                <form id="formPemulanganAdmin" onsubmit="simpanPemulanganAdmin(event)">
+                    <input type="hidden" id="pulangIdAdmin">
+
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Tarikh Pemulangan *</label>
+                        <input type="date" id="pulangTarikhAdmin" required style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px;">
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Status Pemulangan *</label>
+                        <select id="pulangStatusAdmin" required style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px; font-weight:bold;">
+                            <option value="Belum Dipulangkan">Belum Dipulangkan</option>
+                            <option value="Dipulangkan Lengkap & Baik">Dipulangkan Lengkap & Baik</option>
+                            <option value="Dipulangkan Sebahagian">Dipulangkan Sebahagian</option>
+                            <option value="Rosak / Pecah / Hilang">Rosak / Pecah / Hilang</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Nama Pegawai Penerima *</label>
+                        <input type="text" id="pulangPegawaiAdmin" required placeholder="Contoh: Pn. Nurhaslina / En. Ahmad" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px;">
+                    </div>
+
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Catatan Pemulangan (Jika Ada)</label>
+                        <textarea id="pulangCatatanAdmin" rows="3" placeholder="Nyatakan jika terdapat alat radas rosak/pecah, baki bahan kimia, atau nota tambahan..." style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px; font-family:Arial;"></textarea>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px solid #e2e8f0; padding-top:12px;">
+                        <button type="button" onclick="tutupModalPemulangan()" style="background:#94a3b8; color:white; border:none; padding:8px 14px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:13px;">Batal</button>
+                        <button type="submit" style="background:#4f46e5; color:white; border:none; padding:8px 16px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:13px;">✅ Simpan Pengesahan</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -611,6 +665,22 @@
                 const st = r.status || 'Menunggu';
                 const isLulus = (st.toLowerCase() === 'lulus');
 
+                // Lencana Status Pemulangan (Bahagian F)
+                let pulangHTML = '';
+                if (isLulus) {
+                    const sp = r.status_pemulangan || 'Belum Dipulangkan';
+                    let pulangClass = 'pulang-belum';
+                    let pulangIkon = '📦';
+                    if (sp === 'Dipulangkan Lengkap & Baik') { pulangClass = 'pulang-lengkap'; pulangIkon = '🔄'; }
+                    else if (sp === 'Dipulangkan Sebahagian') { pulangClass = 'pulang-sebahagian'; pulangIkon = '⚠️'; }
+                    else if (sp === 'Rosak / Pecah / Hilang') { pulangClass = 'pulang-rosak'; pulangIkon = '🚨'; }
+
+                    pulangHTML = `<span class="pulang-badge ${pulangClass}">${pulangIkon} ${sp}</span>`;
+                    if (r.pegawai_penerima) {
+                        pulangHTML += `<span class="tarikh-badge">👤 ${r.pegawai_penerima}</span>`;
+                    }
+                }
+
                 const row = tbody.insertRow();
                 row.innerHTML = `
                     <td style="font-family:monospace; font-weight:bold; color:#16a085;">
@@ -624,9 +694,11 @@
                     <td>
                         <span class="status-${st.toLowerCase().replace(/\s+/g, '-')}">${st}</span>
                         ${tarikhLulus ? `<span class="tarikh-badge">🗓️ ${tarikhLulus}</span>` : ''}
+                        ${pulangHTML}
                     </td>
                     <td>
                         <button class="btn-detail" onclick="paparkanDetail(${r.id})">🔍 Semak</button>
+                        ${isLulus ? `<button class="btn-pulang" onclick="bukaModalPemulangan(${r.id})">🔄 Pulang</button>` : ''}
                         <button class="btn-wa" onclick="hantarWhatsApp('${r.no_telefon}', '${r.nama_pemohon}', 'Bahan & Radas', '${idRujukan}', 'bahan')">💬 WA</button>
                         <button class="btn-cetak-row" onclick="paparkanDetail(${r.id}); setTimeout(()=>window.print(), 300);">🖨️ PDF</button>
                         <button class="btn-batal" onclick="batalRekod('permohonan_bahan_radas', ${r.id})">Batal</button>
@@ -634,6 +706,50 @@
                     </td>
                 `;
             });
+        }
+
+        // FUNGSI MODAL PENGESAHAN PEMULANGAN (BAHAGIAN F - STAF MAKMAL)
+        function bukaModalPemulangan(id) {
+            const rekod = dataBahanGlobal.find(r => r.id === id);
+            if (!rekod) return;
+
+            document.getElementById('pulangIdAdmin').value = rekod.id;
+            const tarikhHariIni = new Date().toISOString().split('T')[0];
+            document.getElementById('pulangTarikhAdmin').value = rekod.tarikh_pemulangan || tarikhHariIni;
+            document.getElementById('pulangStatusAdmin').value = rekod.status_pemulangan || 'Dipulangkan Lengkap & Baik';
+            document.getElementById('pulangPegawaiAdmin').value = rekod.pegawai_penerima || '';
+            document.getElementById('pulangCatatanAdmin').value = rekod.catatan_pemulangan || '';
+
+            document.getElementById('modalPemulangan').style.display = 'block';
+        }
+
+        function tutupModalPemulangan() {
+            document.getElementById('modalPemulangan').style.display = 'none';
+        }
+
+        async function simpanPemulanganAdmin(e) {
+            e.preventDefault();
+            const id = document.getElementById('pulangIdAdmin').value;
+
+            const payload = {
+                tarikh_pemulangan: document.getElementById('pulangTarikhAdmin').value || null,
+                status_pemulangan: document.getElementById('pulangStatusAdmin').value,
+                pegawai_penerima: document.getElementById('pulangPegawaiAdmin').value.trim() || null,
+                catatan_pemulangan: document.getElementById('pulangCatatanAdmin').value.trim() || null
+            };
+
+            const { error } = await supabaseClient
+                .from('permohonan_bahan_radas')
+                .update(payload)
+                .eq('id', id);
+
+            if (error) {
+                alert("❌ Ralat menyimpan pengesahan pemulangan: " + error.message);
+            } else {
+                alert("✅ Pengesahan pemulangan (Bahagian F) berjaya disimpan!");
+                tutupModalPemulangan();
+                dapatkanBahanRadas();
+            }
         }
 
         // FUNGSI PENAPIS CARIAN (MENYOKONG NO ID, NAMA PEMOHON & NAMA PENYELIA)
@@ -762,6 +878,14 @@
 
                 <h4 style="margin:10px 0 5px 0; color:#16a085;">⚙️ Peralatan Makmal Dimohon:</h4>
                 <ul style="margin-top:0; font-size:13px;">${(rekod.senarai_peralatan || []).map(p => `<li><strong>${p.nama}</strong> - ${p.kuantiti} unit ${p.tarikh_mohon ? `<span style="background:#f1f5f9; color:#475569; padding:1px 6px; border-radius:4px; font-size:11px;">(📅 ${p.tarikh_mohon})</span>` : ''}</li>`).join('') || 'Tiada'}</ul>
+
+                <div style="background:#eef2ff; padding:12px; border-radius:6px; margin-top:15px; font-size:13px; border:1px solid #c7d2fe;">
+                    <h4 style="margin:0 0 6px 0; color:#3730a3;">🔄 Bahagian F: Pengesahan Pemulangan</h4>
+                    <p style="margin:3px 0;"><strong>Status Pemulangan:</strong> ${rekod.status_pemulangan || 'Belum Dipulangkan'}</p>
+                    <p style="margin:3px 0;"><strong>Tarikh Pemulangan:</strong> ${rekod.tarikh_pemulangan || '-'}</p>
+                    <p style="margin:3px 0;"><strong>Pegawai Penerima:</strong> ${rekod.pegawai_penerima || '-'}</p>
+                    <p style="margin:3px 0;"><strong>Catatan Pemulangan:</strong> ${rekod.catatan_pemulangan || '-'}</p>
+                </div>
 
                 <hr style="border:none; border-top:1px solid #ddd; margin:15px 0;">
                 
