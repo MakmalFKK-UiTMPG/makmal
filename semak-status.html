@@ -396,14 +396,18 @@
                             <div class="font-bold text-slate-900">${r.nama_pemohon}</div>
                             <div class="text-xs text-slate-500 mt-0.5">ID: ${r.no_id}</div>
                             <div class="text-xs text-emerald-800 font-semibold mt-0.5">Tujuan: ${r.tujuan || '-'}</div>
-                            <div class="text-xs text-slate-500 mt-0.5">Penyelia: ${r.nama_penyelia \vert{}\vert{} '-'}</div>${ahliHTML}
+                            <div class="text-xs text-slate-500 mt-0.5">Penyelia: ${r.nama_penyelia || '-'}</div>
+                            ${ahliHTML}
                         </td>
                         <td class="py-3.5 px-4">
-                            ${bahanHTML}${radasHTML}
-                            ${peralatanHTML}${(!bahanHTML && !radasHTML && !peralatanHTML) ? '<i class="text-xs text-slate-400">Tiada item direkodkan</i>' : ''}
+                            ${bahanHTML}
+                            ${radasHTML}
+                            ${peralatanHTML}
+                            ${(!bahanHTML && !radasHTML && !peralatanHTML) ? '<i class="text-xs text-slate-400">Tiada item direkodkan</i>' : ''}
                         </td>
                         <td class="py-3.5 px-4">
-                            ${statusBadge}${pulangBadgeHTML}
+                            ${statusBadge}
+                            ${pulangBadgeHTML}
                         </td>
                         <td class="py-3.5 px-4">
                             ${r.catatan_admin 
@@ -412,7 +416,8 @@
                             ${(r.catatan_pemulangan || r.pegawai_penerima)
                                 ? `<div class="p-2.5 bg-indigo-50/80 border border-indigo-200 rounded-xl text-xs text-slate-700">
                                     <strong class="text-indigo-800 block mb-0.5">Rekod Pemulangan:</strong>
-                                    ${r.pegawai_penerima ? `<div><strong>Penerima:</strong> ${r.pegawai_penerima}</div>` : ''} ${r.catatan_pemulangan ? `<div>${r.catatan_pemulangan}</div>` : ''}
+                                    ${r.pegawai_penerima ? `<div><strong>Penerima:</strong> ${r.pegawai_penerima}</div>` : ''}
+                                    ${r.catatan_pemulangan ? `<div>${r.catatan_pemulangan}</div>` : ''}
                                    </div>`
                                 : ''}
                         </td>
@@ -450,4 +455,292 @@
             div.innerHTML = `
                 <input type="text" placeholder="Nama Bahan" value="${nama}" class="edit-bahan-nama flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs">
                 <input type="text" placeholder="Kuantiti" value="${kuantiti}" class="edit-bahan-kuantiti w-24 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs">
-                <button type="
+                <button type="button" onclick="this.parentElement.remove()" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 text-xs">🗑️</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function tambahBarisAlatModal(nama = '', kuantiti = '') {
+            const container = document.getElementById('containerEditAlat');
+            const div = document.createElement('div');
+            div.className = "flex items-center space-x-2 item-alat-row";
+            div.innerHTML = `
+                <input type="text" placeholder="Nama Peralatan" value="${nama}" class="edit-alat-nama flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                <input type="text" placeholder="Kuantiti" value="${kuantiti}" class="edit-alat-kuantiti w-24 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                <button type="button" onclick="this.parentElement.remove()" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 text-xs">🗑️</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function bukaModalEdit(id) {
+            const rekod = dataRekodSemasa.find(item => item.id == id);
+            if (!rekod) return;
+
+            document.getElementById('editId').value = rekod.id;
+            document.getElementById('editNama').value = rekod.nama_pemohon || '';
+            document.getElementById('editTel').value = rekod.no_telefon || '';
+            
+            // Padankan nilai dropdown tujuan penggunaan (Dibaiki untuk Research / Penyelidikan)
+            const editTujuanSelect = document.getElementById('editTujuan');
+            const tujuanVal = String(rekod.tujuan || '').toUpperCase();
+            if (tujuanVal.includes('FYP') || tujuanVal.includes('PROJEK TAHUN AKHIR')) {
+                editTujuanSelect.value = "FYP";
+            } else if (tujuanVal.includes('RESEARCH') || tujuanVal.includes('PENYELIDIKAN')) {
+                editTujuanSelect.value = "Research";
+            } else if (tujuanVal.includes('LATIHAN INDUSTRI') || tujuanVal.includes('INTERNSHIP') || tujuanVal === 'LI' || tujuanVal.includes(' LI') || tujuanVal.includes('LI ')) {
+                editTujuanSelect.value = "LI";
+            } else {
+                editTujuanSelect.value = "Lain-lain";
+            }
+
+            document.getElementById('editTajuk').value = rekod.tajuk_projek || '';
+            document.getElementById('editPenyelia').value = rekod.nama_penyelia || '';
+
+            document.getElementById('containerEditRadas').innerHTML = '';
+            document.getElementById('containerEditBahan').innerHTML = '';
+            document.getElementById('containerEditAlat').innerHTML = '';
+
+            if (rekod.senarai_radas && rekod.senarai_radas.length > 0) {
+                rekod.senarai_radas.forEach(r => tambahBarisRadasModal(r.nama, r.kuantiti));
+            }
+            if (rekod.senarai_bahan_kimia && rekod.senarai_bahan_kimia.length > 0) {
+                rekod.senarai_bahan_kimia.forEach(b => tambahBarisBahanModal(b.nama, b.kuantiti));
+            }
+            if (rekod.senarai_peralatan && rekod.senarai_peralatan.length > 0) {
+                rekod.senarai_peralatan.forEach(a => tambahBarisAlatModal(a.nama, a.kuantiti));
+            }
+
+            document.getElementById('modalEdit').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function tutupModalEdit() {
+            document.getElementById('modalEdit').classList.add('hidden');
+        }
+
+        document.getElementById('formEditPermohonan').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+
+            const radasList = [];
+            document.querySelectorAll('#containerEditRadas .item-radas-row').forEach(row => {
+                const nama = row.querySelector('.edit-radas-nama').value.trim();
+                const kuantiti = row.querySelector('.edit-radas-kuantiti').value.trim();
+                if (nama) radasList.push({ nama, kuantiti });
+            });
+
+            const bahanList = [];
+            document.querySelectorAll('#containerEditBahan .item-bahan-row').forEach(row => {
+                const nama = row.querySelector('.edit-bahan-nama').value.trim();
+                const kuantiti = row.querySelector('.edit-bahan-kuantiti').value.trim();
+                if (nama) bahanList.push({ nama, kuantiti });
+            });
+
+            const alatList = [];
+            document.querySelectorAll('#containerEditAlat .item-alat-row').forEach(row => {
+                const nama = row.querySelector('.edit-alat-nama').value.trim();
+                const kuantiti = row.querySelector('.edit-alat-kuantiti').value.trim();
+                if (nama) alatList.push({ nama, kuantiti });
+            });
+
+            const updatePayload = {
+                nama_pemohon: document.getElementById('editNama').value,
+                no_telefon: document.getElementById('editTel').value,
+                tujuan: document.getElementById('editTujuan').value,
+                tajuk_projek: document.getElementById('editTajuk').value,
+                nama_penyelia: document.getElementById('editPenyelia').value,
+                senarai_radas: radasList,
+                senarai_bahan_kimia: bahanList,
+                senarai_peralatan: alatList
+            };
+
+            const { error } = await supabaseClient
+                .from('permohonan_bahan_radas')
+                .update(updatePayload)
+                .eq('id', id);
+
+            if (error) {
+                alert("❌ Gagal mengemaskini permohonan: " + error.message);
+            } else {
+                alert("✅ Permohonan & senarai item berjaya dikemaskini!");
+                tutupModalEdit();
+                semakStatus();
+            }
+        });
+
+        // FUNGSI CETAK PERMOHONAN LENGKAP DENGAN KOD ID RUJUKAN KHAS (SEKSYEN A SEHINGGA F)
+        function cetakSlip(id) {
+            const r = dataRekodSemasa.find(item => item.id == id);
+            if (!r) return;
+
+            const idRujukan = janaIDRujukan(r.id, r.created_at, r.tujuan);
+
+            // Format Ahli Kumpulan
+            let ahliListHTML = '-';
+            if (r.ahli_kumpulan && r.ahli_kumpulan.length > 0) {
+                ahliListHTML = '<ol class="list-decimal list-inside">';
+                r.ahli_kumpulan.forEach(a => ahliListHTML += `<li>${a.nama} (${a.id || 'Tiada ID'})</li>`);
+                ahliListHTML += '</ol>';
+            }
+
+            // Format Alat Radas (Seksyen B)
+            let radasRows = '<tr><td colspan="2" class="border p-2 text-center text-slate-400 italic">Tiada alat radas dipohon</td></tr>';
+            if (r.senarai_radas && r.senarai_radas.length > 0) {
+                radasRows = r.senarai_radas.map(rad => `
+                    <tr>
+                        <td class="border p-2">${rad.nama}</td>
+                        <td class="border p-2 text-center font-bold w-28">${rad.kuantiti} unit</td>
+                    </tr>
+                `).join('');
+            }
+
+            // Format Bahan Kimia (Seksyen C)
+            let bahanRows = '<tr><td colspan="2" class="border p-2 text-center text-slate-400 italic">Tiada bahan kimia dipohon</td></tr>';
+            if (r.senarai_bahan_kimia && r.senarai_bahan_kimia.length > 0) {
+                bahanRows = r.senarai_bahan_kimia.map(b => `
+                    <tr>
+                        <td class="border p-2">${b.nama}</td>
+                        <td class="border p-2 text-center font-bold w-28">${b.kuantiti}</td>
+                    </tr>
+                `).join('');
+            }
+
+            // Format Peralatan (Seksyen D)
+            let peralatanRows = '<tr><td colspan="2" class="border p-2 text-center text-slate-400 italic">Tiada peralatan dipohon</td></tr>';
+            if (r.senarai_peralatan && r.senarai_peralatan.length > 0) {
+                peralatanRows = r.senarai_peralatan.map(p => `
+                    <tr>
+                        <td class="border p-2">${p.nama}</td>
+                        <td class="border p-2 text-center font-bold w-28">${p.kuantiti} unit</td>
+                    </tr>
+                `).join('');
+            }
+
+            const area = document.getElementById('slipCetakArea');
+            area.innerHTML = `
+                <div class="border-2 border-slate-900 p-8 rounded-xl max-w-3xl mx-auto font-sans text-xs text-slate-900 leading-relaxed">
+                    
+                    <!-- HEADER RASMI -->
+                    <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4 mb-6">
+                        <div>
+                            <span class="font-bold text-[10px] text-emerald-700 uppercase tracking-widest block">PPM-FKK 01/ARBKPM (Ver.02)</span>
+                            <h2 class="text-base font-extrabold uppercase mt-0.5">FAKULTI KEJURUTERAAN KIMIA UiTM PASIR GUDANG</h2>
+                            <h3 class="text-xs font-bold text-slate-700">BORANG PERMOHONAN & KELULUSAN ALAT RADAS / BAHAN KIMIA / PERALATAN MAKMAL</h3>
+                        </div>
+                        <div class="text-right">
+                            <span class="block font-mono text-[10px] text-slate-500">ID Rujukan PM:</span>
+                            <span class="font-bold text-sm text-emerald-800 font-mono block">${idRujukan}</span>
+                            <span class="block font-mono text-[9px] text-slate-400 mt-1">Tarikh: ${new Date(r.created_at || Date.now()).toLocaleDateString('ms-MY')}</span>
+                        </div>
+                    </div>
+
+                    <!-- SEKSYEN A: MAKLUMAT PEMOHON -->
+                    <div class="mb-5">
+                        <div class="bg-slate-100 p-1.5 font-bold uppercase border border-slate-300 mb-2">A. Maklumat Pemohon & Projek</div>
+                        <table class="w-full border-collapse">
+                            <tr class="border-b"><td class="font-bold py-1 w-36">Nama Pemohon:</td><td>${r.nama_pemohon}</td><td class="font-bold py-1 w-28">No. ID:</td><td>${r.no_id}</td></tr>
+                            <tr class="border-b"><td class="font-bold py-1">No. Telefon:</td><td>${r.no_telefon || '-'}</td><td class="font-bold py-1">Semester / Sesi:</td><td>${r.semester_sesi || '-'}</td></tr>
+                            <tr class="border-b"><td class="font-bold py-1">Tujuan Penggunaan:</td><td>${r.tujuan || '-'}</td><td class="font-bold py-1">Nama Penyelia:</td><td>${r.nama_penyelia || '-'}</td></tr>
+                            <tr class="border-b"><td class="font-bold py-1">Tajuk Projek:</td><td colspan="3">${r.tajuk_projek || '-'}</td></tr>
+                            <tr class="border-b"><td class="font-bold py-1">Ahli Kumpulan:</td><td colspan="3">${ahliListHTML}</td></tr>
+                        </table>
+                    </div>
+
+                    <!-- SEKSYEN B: BUTIRAN ALAT RADAS -->
+                    <div class="mb-5">
+                        <div class="bg-slate-100 p-1.5 font-bold uppercase border border-slate-300 mb-2">B. Butiran Penggunaan Alat Radas</div>
+                        <table class="w-full border-collapse border">
+                            <thead>
+                                <tr class="bg-slate-50 border-b font-bold"><th class="border p-1.5 text-left">Nama & Saiz Alat Radas</th><th class="border p-1.5 text-center w-28">Kuantiti</th></tr>
+                            </thead>
+                            <tbody>${radasRows}</tbody>
+                        </table>
+                    </div>
+
+                    <!-- SEKSYEN C: BUTIRAN BAHAN KIMIA -->
+                    <div class="mb-5">
+                        <div class="bg-slate-100 p-1.5 font-bold uppercase border border-slate-300 mb-2">C. Butiran Bahan Kimia / Pakai Buang</div>
+                        <table class="w-full border-collapse border">
+                            <thead>
+                                <tr class="bg-slate-50 border-b font-bold"><th class="border p-1.5 text-left">Nama Bahan Kimia / Pakai Buang</th><th class="border p-1.5 text-center w-28">Kuantiti</th></tr>
+                            </thead>
+                            <tbody>${bahanRows}</tbody>
+                        </table>
+                    </div>
+
+                    <!-- SEKSYEN D: BUTIRAN PERALATAN MAKMAL -->
+                    <div class="mb-5">
+                        <div class="bg-slate-100 p-1.5 font-bold uppercase border border-slate-300 mb-2">D. Butiran Penggunaan Peralatan Makmal</div>
+                        <table class="w-full border-collapse border">
+                            <thead>
+                                <tr class="bg-slate-50 border-b font-bold"><th class="border p-1.5 text-left">Nama Peralatan & No. Siri</th><th class="border p-1.5 text-center w-28">Kuantiti</th></tr>
+                            </thead>
+                            <tbody>${peralatanRows}</tbody>
+                        </table>
+                    </div>
+
+                    <!-- SEKSYEN E: PENGAKUAN PEMOHON -->
+                    <div class="mb-5 p-3 border border-slate-300 bg-slate-50 rounded">
+                        <div class="font-bold uppercase text-[10px] text-slate-700 mb-1">E. Pengakuan Pemohon:</div>
+                        <p class="text-[11px] italic">"Saya bersetuju bertanggungjawab menjaga keselamatan/kebersihan peralatan, menyimpan semula di tempat asal, dan membuang sisa bahan kimia mengikut prosedur yang betul."</p>
+                    </div>
+
+                    <!-- KELULUSAN & CATATAN PEGAWAI MAKMAL -->
+                    <div class="border-2 border-emerald-800 p-4 rounded bg-emerald-50/20 mb-5">
+                        <div class="flex items-center justify-between border-b border-emerald-800 pb-2 mb-2">
+                            <span class="font-bold text-xs uppercase text-emerald-900">Keputusan Kelulusan Pegawai Makmal:</span>
+                            <span class="font-extrabold text-sm uppercase text-emerald-700">${r.status || 'Menunggu Kelulusan'}</span>
+                        </div>
+                        <p class="text-xs"><strong>Catatan Pegawai:</strong> ${r.catatan_admin || 'Tiada catatan.'}</p>
+                    </div>
+
+                    <!-- SEKSYEN F: PENGESAHAN PEMULANGAN -->
+                    <div class="mb-6">
+                        <div class="bg-indigo-50 p-1.5 font-bold uppercase border border-indigo-300 text-indigo-900 mb-2">F. Pengesahan Pemulangan Alat Radas / Peralatan Makmal / Bahan Kimia</div>
+                        
+                        <div class="mb-2 p-2.5 border border-indigo-200 bg-slate-50 rounded">
+                            <p class="text-[11px] italic text-slate-800">"Saya mengaku telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."</p>
+                        </div>
+
+                        <table class="w-full border-collapse border border-slate-300">
+                            <tr class="border-b">
+                                <td class="font-bold py-1.5 px-2 w-40 bg-slate-50 border-r">Tarikh Pemulangan:</td>
+                                <td class="py-1.5 px-2">${r.tarikh_pemulangan || '________________'}</td>
+                                <td class="font-bold py-1.5 px-2 w-36 bg-slate-50 border-l border-r">Status Pemulangan:</td>
+                                <td class="py-1.5 px-2 font-bold">${r.status_pemulangan || 'Belum Dipulangkan'}</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="font-bold py-1.5 px-2 bg-slate-50 border-r">Pegawai Penerima:</td>
+                                <td colspan="3" class="py-1.5 px-2">${r.pegawai_penerima || '________________'}</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold py-1.5 px-2 bg-slate-50 border-r">Catatan Pemulangan:</td>
+                                <td colspan="3" class="py-1.5 px-2">${r.catatan_pemulangan || '-'}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- TANDATANGAN PENGESAHAN -->
+                    <div class="mt-8 pt-4 border-t border-slate-400 flex justify-between text-xs">
+                        <div class="text-center w-48">
+                            <p class="mb-12">________________________</p>
+                            <p class="font-bold">${r.nama_pemohon}</p>
+                            <p class="text-[10px] text-slate-500">Tandatangan Pemohon</p>
+                        </div>
+                        <div class="text-center w-48">
+                            <p class="mb-12">________________________</p>
+                            <p class="font-bold">Pegawai Makmal FKK</p>
+                            <p class="text-[10px] text-slate-500">Cop & Pengesahan Makmal</p>
+                        </div>
+                    </div>
+
+                </div>
+            `;
+
+            setTimeout(() => {
+                window.print();
+            }, 100);
+        }
+    </script>
+</body>
+</html>
