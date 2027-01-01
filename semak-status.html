@@ -197,29 +197,22 @@
             if (window.lucide) lucide.createIcons();
         };
 
-        // 🛠️ LOGIK SISTEMATIK PENJANAAN ID RUJUKAN PEMBANTU MAKMAL (PM) & PELAJAR (DIBAIKI)
+        // 🛠️ LOGIK SISTEMATIK PENJANAAN ID RUJUKAN PEMBANTU MAKMAL (PM) & PELAJAR
         function janaIDRujukan(idDb, createdDateStr, tujuanStr) {
             const tujuanUpper = String(tujuanStr || '').toUpperCase();
             const d = createdDateStr ? new Date(createdDateStr) : new Date();
             const tahun = d.getFullYear();
-            const bulan = d.getMonth() + 1; // 1 - 12
+            const bulan = d.getMonth() + 1;
             const numPadded = String(idDb).padStart(3, '0');
 
-            // 1. KATEGORI FYP (Contoh: FYP-20264/001)
             if (tujuanUpper.includes('FYP') || tujuanUpper.includes('PROJEK TAHUN AKHIR')) {
                 const kodSem = (bulan >= 3 && bulan <= 7) ? `${tahun}2` : `${tahun}4`;
                 return `FYP-${kodSem}/${numPadded}`;
-            } 
-            // 2. KATEGORI RESEARCH / PENYELIDIKAN (Contoh: R-2026/001) - Semak DULU sebelum LI
-            else if (tujuanUpper.includes('RESEARCH') || tujuanUpper.includes('PENYELIDIKAN')) {
+            } else if (tujuanUpper.includes('RESEARCH') || tujuanUpper.includes('PENYELIDIKAN')) {
                 return `R-${tahun}/${numPadded}`;
-            }
-            // 3. KATEGORI LATIHAN INDUSTRI (Contoh: LI-2026/001) - Tepat elak 'LI' dalam 'PENYELIDIKAN'
-            else if (tujuanUpper.includes('LATIHAN INDUSTRI') || tujuanUpper.includes('INTERNSHIP') || tujuanUpper === 'LI' || tujuanUpper.includes(' LI') || tujuanUpper.includes('LI ')) {
+            } else if (tujuanUpper.includes('LATIHAN INDUSTRI') || tujuanUpper.includes('INTERNSHIP') || tujuanUpper === 'LI' || tujuanUpper.includes(' LI') || tujuanUpper.includes('LI ')) {
                 return `LI-${tahun}/${numPadded}`;
-            } 
-            // 4. KATEGORI LAIN-LAIN (Contoh: LAIN-2026/001)
-            else {
+            } else {
                 return `LAIN-${tahun}/${numPadded}`;
             }
         }
@@ -294,8 +287,6 @@
 
             data.forEach(r => {
                 const tarikh = new Date(r.created_at || Date.now()).toLocaleDateString('ms-MY');
-                
-                // 🛠️ SEMAKAN STATUS KETAT:
                 const statusSemasa = String(r.status || '').trim();
                 const isLulus = (statusSemasa.toLowerCase() === 'lulus');
                 const isDitolak = (statusSemasa.toLowerCase() === 'ditolak' || statusSemasa.toLowerCase() === 'batal');
@@ -370,7 +361,7 @@
                     ahliHTML = `<div class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500"><strong>Ahli:</strong> ${r.ahli_kumpulan.map(a => a.nama).join(', ')}</div>`;
                 }
 
-                // Butang Tindakan (Cetak Lab Clearance hanya muncul untuk status 1 & 2)
+                // Butang Tindakan (Dua butang berasingan: Cetak Permohonan & Cetak Lab Clearance)
                 let tindakanHTML = '-';
                 if (isMenunggu) {
                     tindakanHTML = `
@@ -379,18 +370,24 @@
                             <span>Kemaskini</span>
                         </button>
                     `;
-                } else if (isLulus && isClearanceSah) {
+                } else if (isLulus) {
                     tindakanHTML = `
-                        <button onclick="cetakSlip('${r.id}')" class="w-full inline-flex items-center justify-center space-x-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-sm">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                            <span>Cetak Lab Clearance</span>
-                        </button>
-                    `;
-                } else if (isLulus && !isClearanceSah) {
-                    tindakanHTML = `
-                        <span class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                            🔒 Belum Layak (Tiada Pemulangan)
-                        </span>
+                        <div class="flex flex-col gap-1.5">
+                            <button onclick="cetakSlip('${r.id}')" class="w-full inline-flex items-center justify-center space-x-1 bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-sm">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span>Cetak Permohonan</span>
+                            </button>
+                            ${isClearanceSah ? `
+                                <button onclick="cetakLabClearance('${r.id}')" class="w-full inline-flex items-center justify-center space-x-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-sm">
+                                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                    <span>Cetak Lab Clearance</span>
+                                </button>
+                            ` : `
+                                <span class="inline-flex items-center justify-center px-2 py-1 rounded-lg text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                    🔒 Clearance Belum Layak
+                                </span>
+                            `}
+                        </div>
                     `;
                 }
 
@@ -488,7 +485,6 @@
             document.getElementById('editNama').value = rekod.nama_pemohon || '';
             document.getElementById('editTel').value = rekod.no_telefon || '';
             
-            // Padankan nilai dropdown tujuan penggunaan (Dibaiki untuk Research / Penyelidikan)
             const editTujuanSelect = document.getElementById('editTujuan');
             const tujuanVal = String(rekod.tujuan || '').toUpperCase();
             if (tujuanVal.includes('FYP') || tujuanVal.includes('PROJEK TAHUN AKHIR')) {
@@ -576,20 +572,13 @@
             }
         });
 
-        // FUNGSI CETAK PERMOHONAN LENGKAP DENGAN KOD ID RUJUKAN KHAS (SEKSYEN A SEHINGGA F) + QR CODE TEMPATAN
+        // 1. FUNGSI CETAK BORANG PERMOHONAN SAHAJA (SEKSYEN A HINGGA E - TANPA BAHAGIAN F & QR CODE)
         function cetakSlip(id) {
             const r = dataRekodSemasa.find(item => item.id == id);
             if (!r) return;
 
             const idRujukan = janaIDRujukan(r.id, r.created_at, r.tujuan);
 
-            // Jana pautan terus ke halaman pengesahan berasingan (verify-clearance.html)
-            const baseFolder = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
-            const pautanSemakan = `${baseFolder}/verify-clearance.html?id=${encodeURIComponent(r.id)}`;
-
-            const isClearanceSah = (r.status_pemulangan === 'Dipulangkan Lengkap & Baik' || r.status_pemulangan === 'Dipulangkan Sebahagian');
-
-            // Format Ahli Kumpulan
             let ahliListHTML = '-';
             if (r.ahli_kumpulan && r.ahli_kumpulan.length > 0) {
                 ahliListHTML = '<ol class="list-decimal list-inside">';
@@ -597,7 +586,6 @@
                 ahliListHTML += '</ol>';
             }
 
-            // Format Alat Radas (Seksyen B)
             let radasRows = '<tr><td colspan="2" class="border p-2 text-center text-slate-400 italic">Tiada alat radas dipohon</td></tr>';
             if (r.senarai_radas && r.senarai_radas.length > 0) {
                 radasRows = r.senarai_radas.map(rad => `
@@ -608,7 +596,6 @@
                 `).join('');
             }
 
-            // Format Bahan Kimia (Seksyen C)
             let bahanRows = '<tr><td colspan="2" class="border p-2 text-center text-slate-400 italic">Tiada bahan kimia dipohon</td></tr>';
             if (r.senarai_bahan_kimia && r.senarai_bahan_kimia.length > 0) {
                 bahanRows = r.senarai_bahan_kimia.map(b => `
@@ -619,7 +606,6 @@
                 `).join('');
             }
 
-            // Format Peralatan (Seksyen D)
             let peralatanRows = '<tr><td colspan="2" class="border p-2 text-center text-slate-400 italic">Tiada peralatan dipohon</td></tr>';
             if (r.senarai_peralatan && r.senarai_peralatan.length > 0) {
                 peralatanRows = r.senarai_peralatan.map(p => `
@@ -708,86 +694,147 @@
                         <p class="text-xs"><strong>Catatan Pegawai:</strong> ${r.catatan_admin || 'Tiada catatan.'}</p>
                     </div>
 
-                    <!-- SEKSYEN F: PENGESAHAN PEMULANGAN -->
-                    <div class="mb-6">
-                        <div class="bg-indigo-50 p-1.5 font-bold uppercase border border-indigo-300 text-indigo-900 mb-2">F. Pengakuan Kebersihan Makmal & Pengesahan Pemulangan Alat Radas / Peralatan / Bahan Kimia</div>
-                        
-                        <div class="mb-2 p-2.5 border border-indigo-200 bg-slate-50 rounded">
-                            <p class="text-[11px] italic text-slate-800">"Saya telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."</p>
-                        </div>
-
-                        <table class="w-full border-collapse border border-slate-300">
-                            <tr class="border-b">
-                                <td class="font-bold py-1.5 px-2 w-40 bg-slate-50 border-r">Tarikh Pemulangan:</td>
-                                <td class="py-1.5 px-2">${r.tarikh_pemulangan || '________________'}</td>
-                                <td class="font-bold py-1.5 px-2 w-36 bg-slate-50 border-l border-r">Status Pemulangan:</td>
-                                <td class="py-1.5 px-2 font-bold">${r.status_pemulangan || 'Tiada Pemulangan'}</td>
-                            </tr>
-                            <tr class="border-b">
-                                <td class="font-bold py-1.5 px-2 bg-slate-50 border-r">Pegawai Penerima:</td>
-                                <td colspan="3" class="py-1.5 px-2">${r.pegawai_penerima || '________________'}</td>
-                            </tr>
-                            <tr>
-                                <td class="font-bold py-1.5 px-2 bg-slate-50 border-r">Catatan Penerima:</td>
-                                <td colspan="3" class="py-1.5 px-2">${r.catatan_pemulangan || '-'}</td>
-                            </tr>
-                        </table>
-                    </div>
-
-                    <!-- TANDATANGAN PENGESAHAN & DIGITAL LAB CLEARANCE + QR CODE -->
-                    <div class="mt-8 pt-4 border-t border-slate-400 flex justify-between items-end text-xs">
+                    <!-- TANDATANGAN PENGESAHAN PERMOHONAN -->
+                    <div class="mt-8 pt-4 border-t border-slate-400 flex justify-between text-xs">
                         <div class="text-center w-48">
                             <p class="mb-12">________________________</p>
                             <p class="font-bold">${r.nama_pemohon}</p>
                             <p class="text-[10px] text-slate-500">Tandatangan Pemohon</p>
                         </div>
-
-                        ${isClearanceSah ? `
-                        <!-- AUTO-JANA LAB CLEARANCE APPROVAL (DIGITAL) + QR CODE -->
-                        <div class="border-2 border-emerald-700 bg-emerald-50/40 rounded-lg px-3 py-2 flex items-center gap-3 w-80">
-                            <div class="shrink-0 bg-white p-1 border border-emerald-200 rounded">
-                                <div id="qrCodeContainer"></div>
-                            </div>
-                            <div class="text-left flex-1">
-                                <div class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wide border-b border-emerald-300 pb-0.5 mb-1">
-                                    ✅ LAB CLEARANCE APPROVED
-                                </div>
-                                <p class="text-[9px] font-bold text-slate-700">Disahkan Secara Digital:</p>
-                                <p class="text-[11px] font-extrabold text-emerald-900 leading-tight">${r.pegawai_penerima || 'Pegawai Makmal FKK'}</p>
-                                <p class="text-[9px] text-slate-600 mt-0.5">Tarikh: <strong>${r.tarikh_pemulangan || '-'}</strong></p>
-                                ${r.catatan_pemulangan ? `<p class="text-[8px] text-slate-700 mt-0.5 leading-tight"><strong>Catatan:</strong> ${r.catatan_pemulangan}</p>` : ''}
-                                <p class="text-[8px] font-mono text-slate-500">Ruj: ${idRujukan}</p>
-                                <p class="text-[8px] italic text-slate-500 mt-0.5">Imbas QR untuk semakan live.</p>
-                            </div>
-                        </div>
-                        ` : `
-                        <!-- BELUM DILULUSKAN / TIADA PEMULANGAN -->
-                        <div class="text-center w-56">
-                            <div class="border border-dashed border-slate-400 rounded-lg px-3 py-3 text-[10px] text-slate-400 italic mb-2">
-                                Menunggu Pengesahan<br>Pemulangan Makmal
-                            </div>
+                        <div class="text-center w-48">
+                            <p class="mb-12">________________________</p>
                             <p class="font-bold">Pegawai Makmal FKK</p>
                             <p class="text-[10px] text-slate-500">Cop & Pengesahan Makmal</p>
                         </div>
-                        `}
                     </div>
 
                 </div>
             `;
 
-            if (isClearanceSah) {
-                const qrContainer = document.getElementById('qrCodeContainer');
-                if (qrContainer && typeof QRCode !== 'undefined') {
-                    qrContainer.innerHTML = '';
-                    new QRCode(qrContainer, {
-                        text: pautanSemakan,
-                        width: 64,
-                        height: 64,
-                        colorDark: "#000000",
-                        colorLight: "#ffffff",
-                        correctLevel: QRCode.CorrectLevel.M
-                    });
-                }
+            setTimeout(() => {
+                window.print();
+            }, 250);
+        }
+
+        // 2. FUNGSI CETAK BORANG LAB CLEARANCE BERASINGAN + QR CODE TEMPATAN
+        function cetakLabClearance(id) {
+            const r = dataRekodSemasa.find(item => item.id == id);
+            if (!r) return;
+
+            const sp = r.status_pemulangan || 'Tiada Pemulangan';
+            const isClearanceSah = (sp === 'Dipulangkan Lengkap & Baik' || sp === 'Dipulangkan Sebahagian');
+            if (!isClearanceSah) {
+                alert("⚠️ Rekod ini belum layak untuk cetakan Lab Clearance.");
+                return;
+            }
+
+            const idRujukan = janaIDRujukan(r.id, r.created_at, r.tujuan);
+            const baseFolder = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+            const pautanSemakan = `${baseFolder}/verify-clearance.html?id=${encodeURIComponent(r.id)}`;
+
+            let ahliListHTML = '-';
+            if (r.ahli_kumpulan && r.ahli_kumpulan.length > 0) {
+                ahliListHTML = r.ahli_kumpulan.map(a => `${a.nama} (${a.id || 'Tiada ID'})`).join(', ');
+            }
+
+            const area = document.getElementById('slipCetakArea');
+            area.innerHTML = `
+                <div class="border-2 border-emerald-800 p-8 rounded-xl max-w-3xl mx-auto font-sans text-xs text-slate-900 leading-relaxed">
+                    
+                    <!-- HEADER RASMI LAB CLEARANCE -->
+                    <div class="flex items-center justify-between border-b-2 border-emerald-800 pb-4 mb-6">
+                        <div>
+                            <span class="font-bold text-[10px] text-emerald-700 uppercase tracking-widest block">PPM-FKK / LAB CLEARANCE</span>
+                            <h2 class="text-base font-extrabold uppercase mt-0.5">FAKULTI KEJURUTERAAN KIMIA UiTM PASIR GUDANG</h2>
+                            <h3 class="text-xs font-bold text-slate-700">BORANG PENGESAHAN PELEPASAN MAKMAL (LAB CLEARANCE APPROVAL)</h3>
+                        </div>
+                        <div class="text-right">
+                            <span class="block font-mono text-[10px] text-slate-500">ID Rujukan PM:</span>
+                            <span class="font-bold text-sm text-emerald-800 font-mono block">${idRujukan}</span>
+                            <span class="block font-mono text-[9px] text-slate-400 mt-1">Tarikh Cetak: ${new Date().toLocaleDateString('ms-MY')}</span>
+                        </div>
+                    </div>
+
+                    <!-- MAKLUMAT PEMOHON & PROJEK -->
+                    <div class="mb-6">
+                        <div class="bg-slate-100 p-1.5 font-bold uppercase border border-slate-300 mb-2">A. Maklumat Pelajar / Pemohon & Projek</div>
+                        <table class="w-full border-collapse">
+                            <tr class="border-b"><td class="font-bold py-1.5 w-36">Nama Pemohon:</td><td>${r.nama_pemohon}</td><td class="font-bold py-1.5 w-28">No. ID:</td><td>${r.no_id}</td></tr>
+                            <tr class="border-b"><td class="font-bold py-1.5">Tujuan Penggunaan:</td><td>${r.tujuan || '-'}</td><td class="font-bold py-1.5">Semester / Sesi:</td><td>${r.semester_sesi || '-'}</td></tr>
+                            <tr class="border-b"><td class="font-bold py-1.5">Nama Penyelia:</td><td colspan="3">${r.nama_penyelia || '-'}</td></tr>
+                            <tr class="border-b"><td class="font-bold py-1.5">Tajuk Projek:</td><td colspan="3">${r.tajuk_projek || '-'}</td></tr>
+                            <tr class="border-b"><td class="font-bold py-1.5">Ahli Kumpulan:</td><td colspan="3">${ahliListHTML}</td></tr>
+                        </table>
+                    </div>
+
+                    <!-- PENGAKUAN KEBERSIHAN & PEMULANGAN -->
+                    <div class="mb-6">
+                        <div class="bg-indigo-50 p-1.5 font-bold uppercase border border-indigo-300 text-indigo-900 mb-2">B. Pengakuan Kebersihan Makmal & Pengesahan Pemulangan</div>
+                        
+                        <div class="mb-3 p-3 border border-indigo-200 bg-slate-50 rounded">
+                            <p class="text-[11px] italic text-slate-800 leading-relaxed">"Saya mengaku telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."</p>
+                        </div>
+
+                        <table class="w-full border-collapse border border-slate-300">
+                            <tr class="border-b">
+                                <td class="font-bold py-2 px-3 w-44 bg-slate-50 border-r">Tarikh Pemulangan:</td>
+                                <td class="py-2 px-3">${r.tarikh_pemulangan || '-'}</td>
+                                <td class="font-bold py-2 px-3 w-40 bg-slate-50 border-l border-r">Status Clearance:</td>
+                                <td class="py-2 px-3 font-bold ${sp === 'Dipulangkan Sebahagian' ? 'text-amber-700' : 'text-emerald-700'}">${sp}</td>
+                            </tr>
+                            <tr class="border-b">
+                                <td class="font-bold py-2 px-3 bg-slate-50 border-r">Pegawai Penerima:</td>
+                                <td colspan="3" class="py-2 px-3 font-semibold">${r.pegawai_penerima || 'Mohd Redzuan Mohd Yusof'} <span class="text-slate-500 font-normal">(Pembantu Makmal Kanan)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold py-2 px-3 bg-slate-50 border-r">Catatan Makmal:</td>
+                                <td colspan="3" class="py-2 px-3">${r.catatan_pemulangan || 'Tiada catatan tambahan.'}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- TANDATANGAN PEMOHON & COP DIGITAL + QR CODE -->
+                    <div class="mt-10 pt-4 border-t border-slate-400 flex justify-between items-end text-xs">
+                        <div class="text-center w-48">
+                            <p class="mb-12">________________________</p>
+                            <p class="font-bold">${r.nama_pemohon}</p>
+                            <p class="text-[10px] text-slate-500">Tandatangan Pelajar / Pemohon</p>
+                        </div>
+
+                        <!-- AUTO-JANA LAB CLEARANCE APPROVAL (DIGITAL) + QR CODE -->
+                        <div class="border-2 border-emerald-700 bg-emerald-50/40 rounded-lg px-3 py-2.5 flex items-center gap-3 w-80">
+                            <div class="shrink-0 bg-white p-1 border border-emerald-200 rounded">
+                                <div id="qrCodeContainerClearance"></div>
+                            </div>
+                            <div class="text-left flex-1">
+                                <div class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wide border-b border-emerald-300 pb-0.5 mb-1">
+                                    ✅ LAB CLEARANCE APPROVED
+                                </div>
+                                <p class="text-[9px] font-bold text-slate-700">Disahkan Oleh:</p>
+                                <p class="text-[11px] font-extrabold text-emerald-900 leading-tight">Nurhaslina Hambari</p>
+                                <p class="text-[8px] text-slate-600">Pegawai Sains</p>
+                                <p class="text-[8px] text-slate-700 mt-0.5">Penerima: <strong>${r.pegawai_penerima || 'Mohd Redzuan Mohd Yusof'}</strong></p>
+                                <p class="text-[9px] text-slate-600">Tarikh: <strong>${r.tarikh_pemulangan || '-'}</strong></p>
+                                <p class="text-[8px] font-mono text-slate-500">Ruj: ${idRujukan}</p>
+                                <p class="text-[8px] italic text-slate-500 mt-0.5">Imbas QR untuk semakan live.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            `;
+
+            const qrContainer = document.getElementById('qrCodeContainerClearance');
+            if (qrContainer && typeof QRCode !== 'undefined') {
+                qrContainer.innerHTML = '';
+                new QRCode(qrContainer, {
+                    text: pautanSemakan,
+                    width: 64,
+                    height: 64,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
             }
 
             setTimeout(() => {
