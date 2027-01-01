@@ -11,6 +11,8 @@
     <script src="https://unpkg.com/@lucide/web"></script>
     <!-- SUPABASE SDK -->
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <!-- QR CODE GENERATOR (LOCAL DI BROWSER) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <style>
         .custom-scrollbar::-webkit-scrollbar {
@@ -574,7 +576,7 @@
             }
         });
 
-        // FUNGSI CETAK PERMOHONAN LENGKAP DENGAN KOD ID RUJUKAN KHAS (SEKSYEN A SEHINGGA F) + QR CODE
+        // FUNGSI CETAK PERMOHONAN LENGKAP DENGAN KOD ID RUJUKAN KHAS (SEKSYEN A SEHINGGA F) + QR CODE TEMPATAN
         function cetakSlip(id) {
             const r = dataRekodSemasa.find(item => item.id == id);
             if (!r) return;
@@ -584,7 +586,6 @@
             // Jana pautan terus ke halaman pengesahan berasingan (verify-clearance.html)
             const baseFolder = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
             const pautanSemakan = `${baseFolder}/verify-clearance.html?id=${encodeURIComponent(r.id)}`;
-            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${encodeURIComponent(pautanSemakan)}`;
 
             const isClearanceSah = (r.status_pemulangan === 'Dipulangkan Lengkap & Baik' || r.status_pemulangan === 'Dipulangkan Sebahagian');
 
@@ -745,7 +746,7 @@
                         <!-- AUTO-JANA LAB CLEARANCE APPROVAL (DIGITAL) + QR CODE -->
                         <div class="border-2 border-emerald-700 bg-emerald-50/40 rounded-lg px-3 py-2 flex items-center gap-3 w-80">
                             <div class="shrink-0 bg-white p-1 border border-emerald-200 rounded">
-                                <img src="${qrCodeUrl}" alt="QR Semakan" class="w-16 h-16 block">
+                                <div id="qrCodeContainer"></div>
                             </div>
                             <div class="text-left flex-1">
                                 <div class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wide border-b border-emerald-300 pb-0.5 mb-1">
@@ -774,9 +775,24 @@
                 </div>
             `;
 
+            if (isClearanceSah) {
+                const qrContainer = document.getElementById('qrCodeContainer');
+                if (qrContainer && typeof QRCode !== 'undefined') {
+                    qrContainer.innerHTML = '';
+                    new QRCode(qrContainer, {
+                        text: pautanSemakan,
+                        width: 64,
+                        height: 64,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                }
+            }
+
             setTimeout(() => {
                 window.print();
-            }, 600);
+            }, 300);
         }
     </script>
 </body>
