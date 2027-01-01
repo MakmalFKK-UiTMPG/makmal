@@ -442,7 +442,7 @@
                 kumpulanTarikh[t].push(r);
             });
 
-            const tarikhTersusun = Object.keys(kumpulanTarikh).sort();
+           const tarikhTersusun = Object.keys(kumpulanTarikh).sort((a, b) => b.localeCompare(a));
 
             tarikhTersusun.forEach(t => {
                 const senaraiSesi = kumpulanTarikh[t].sort((a,b) => (a.masa_mula || '').localeCompare(b.masa_mula || ''));
