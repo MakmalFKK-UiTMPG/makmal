@@ -284,7 +284,7 @@
                                     <th class="py-3 px-4">Senarai Item Dipohon</th>
                                     <th class="py-3 px-4 w-36">Status</th>
                                     <th class="py-3 px-4 w-48">Catatan Pegawai</th>
-                                    <th class="py-3 px-4 w-40 text-center">Tindakan</th>
+                                    <th class="py-3 px-4 w-48 text-center">Tindakan</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-sm">
@@ -308,18 +308,18 @@
                     statusBadge = '<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">❌ Ditolak</span>';
                 }
 
-                // Lencana Status Pemulangan (Bahagian F - Paparan Sahaja / Read-only)
+                // Lencana Status Pemulangan (Bahagian F - 3 Pilihan Status)
+                const sp = r.status_pemulangan || 'Tiada Pemulangan';
+                const isClearanceSah = (sp === 'Dipulangkan Lengkap & Baik' || sp === 'Dipulangkan Sebahagian');
+
                 let pulangBadgeHTML = '';
                 if (isLulus) {
-                    const sp = r.status_pemulangan || 'Belum Dipulangkan';
                     if (sp === 'Dipulangkan Lengkap & Baik') {
                         pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">🔄 Dipulangkan Lengkap</span></div>`;
                     } else if (sp === 'Dipulangkan Sebahagian') {
-                        pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⚠️ Pulang Sebahagian</span></div>`;
-                    } else if (sp === 'Rosak / Pecah / Hilang') {
-                        pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">🚨 Rosak / Hilang</span></div>`;
+                        pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⚠️ Dipulangkan Sebahagian</span></div>`;
                     } else {
-                        pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">📦 Belum Dipulangkan</span></div>`;
+                        pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">🔒 Tiada Pemulangan</span></div>`;
                     }
                 }
 
@@ -368,7 +368,7 @@
                     ahliHTML = `<div class="mt-2 pt-2 border-t border-slate-100 text-xs text-slate-500"><strong>Ahli:</strong> ${r.ahli_kumpulan.map(a => a.nama).join(', ')}</div>`;
                 }
 
-                // Butang Tindakan (Pemohon hanya boleh Kemaskini jika Menunggu, atau Cetak jika Lulus)
+                // Butang Tindakan (Cetak Lab Clearance hanya muncul untuk status 1 & 2)
                 let tindakanHTML = '-';
                 if (isMenunggu) {
                     tindakanHTML = `
@@ -377,12 +377,18 @@
                             <span>Kemaskini</span>
                         </button>
                     `;
-                } else if (isLulus) {
+                } else if (isLulus && isClearanceSah) {
                     tindakanHTML = `
                         <button onclick="cetakSlip('${r.id}')" class="w-full inline-flex items-center justify-center space-x-1 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shadow-sm">
                             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                            <span>Cetak Permohonan</span>
+                            <span>Cetak Lab Clearance</span>
                         </button>
+                    `;
+                } else if (isLulus && !isClearanceSah) {
+                    tindakanHTML = `
+                        <span class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                            🔒 Belum Layak (Tiada Pemulangan)
+                        </span>
                     `;
                 }
 
@@ -580,7 +586,7 @@
             const pautanSemakan = `${baseFolder}/verify-clearance.html?id=${encodeURIComponent(r.id)}`;
             const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${encodeURIComponent(pautanSemakan)}`;
 
-            const isClearanceSah = (r.status_pemulangan === 'Dipulangkan Lengkap & Baik' || r.status_pemulangan === 'Rosak / Pecah / Hilang');
+            const isClearanceSah = (r.status_pemulangan === 'Dipulangkan Lengkap & Baik' || r.status_pemulangan === 'Dipulangkan Sebahagian');
 
             // Format Ahli Kumpulan
             let ahliListHTML = '-';
@@ -714,7 +720,7 @@
                                 <td class="font-bold py-1.5 px-2 w-40 bg-slate-50 border-r">Tarikh Pemulangan:</td>
                                 <td class="py-1.5 px-2">${r.tarikh_pemulangan || '________________'}</td>
                                 <td class="font-bold py-1.5 px-2 w-36 bg-slate-50 border-l border-r">Status Pemulangan:</td>
-                                <td class="py-1.5 px-2 font-bold">${r.status_pemulangan || 'Belum Dipulangkan'}</td>
+                                <td class="py-1.5 px-2 font-bold">${r.status_pemulangan || 'Tiada Pemulangan'}</td>
                             </tr>
                             <tr class="border-b">
                                 <td class="font-bold py-1.5 px-2 bg-slate-50 border-r">Pegawai Penerima:</td>
@@ -754,7 +760,7 @@
                             </div>
                         </div>
                         ` : `
-                        <!-- BELUM DILULUSKAN / BELUM DIPULANGKAN -->
+                        <!-- BELUM DILULUSKAN / TIADA PEMULANGAN -->
                         <div class="text-center w-56">
                             <div class="border border-dashed border-slate-400 rounded-lg px-3 py-3 text-[10px] text-slate-400 italic mb-2">
                                 Menunggu Pengesahan<br>Pemulangan Makmal
