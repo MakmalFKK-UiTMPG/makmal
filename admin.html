@@ -265,7 +265,7 @@
                         <select id="pulangStatusAdmin" required style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px; font-weight:bold;">
                             <option value="Dipulangkan Lengkap & Baik">1. Dipulangkan Lengkap & Baik</option>
                             <option value="Dipulangkan Sebahagian">2. Dipulangkan Sebahagian (Wajib Isi Catatan)</option>
-                            <option value="Tiada Pemulangan">3. Tiada Pemulangan</option>
+                            <option value="Belum Dipulangkan">3. Belum Dipulangkan</option>
                         </select>
                     </div>
 
@@ -688,12 +688,12 @@
                 // Lencana Status Pemulangan (Bahagian F - 3 Pilihan Status)
                 let pulangHTML = '';
                 if (isLulus) {
-                    const sp = r.status_pemulangan || 'Tiada Pemulangan';
+                    const sp = r.status_pemulangan || 'Belum Dipulangkan';
                     let pulangClass = 'pulang-belum';
                     let pulangIkon = '📦';
                     if (sp === 'Dipulangkan Lengkap & Baik') { pulangClass = 'pulang-lengkap'; pulangIkon = '🔄'; }
                     else if (sp === 'Dipulangkan Sebahagian') { pulangClass = 'pulang-sebahagian'; pulangIkon = '⚠️'; }
-                    else if (sp === 'Tiada Pemulangan') { pulangClass = 'pulang-rosak'; pulangIkon = '🔒'; }
+                    else if (sp === 'Belum Dipulangkan' || sp === 'Tiada Pemulangan') { pulangClass = 'pulang-rosak'; pulangIkon = '🔒'; }
 
                     pulangHTML = `<span class="pulang-badge ${pulangClass}">${pulangIkon} ${sp}</span>`;
                     if (r.pegawai_penerima) {
@@ -913,7 +913,7 @@
                     <p style="margin:0 0 8px 0; font-size:12px; font-style:italic; color:#334155; background:#ffffff; padding:8px 10px; border-radius:4px; border:1px solid #e0e7ff; line-height:1.5;">
                         "Saya telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."
                     </p>
-                    <p style="margin:3px 0;"><strong>Status Pemulangan:</strong> ${rekod.status_pemulangan || 'Tiada Pemulangan'}</p>
+                    <p style="margin:3px 0;"><strong>Status Pemulangan:</strong> ${rekod.status_pemulangan || 'Belum Dipulangkan'}</p>
                     <p style="margin:3px 0;"><strong>Tarikh Pemulangan:</strong> ${rekod.tarikh_pemulangan || '-'}</p>
                     <p style="margin:3px 0;"><strong>Pegawai Penerima:</strong> ${rekod.pegawai_penerima ? formatNamaPegawai(rekod.pegawai_penerima) : '-'}</p>
                     <p style="margin:3px 0;"><strong>Catatan Pemulangan:</strong> ${rekod.catatan_pemulangan || '-'}</p>
