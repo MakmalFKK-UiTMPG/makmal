@@ -237,17 +237,23 @@
 
         <!-- MODAL PENGESAHAN PEMULANGAN (BAHAGIAN F - STAF MAKMAL SAHAJA) -->
         <div id="modalPemulangan" class="modal">
-            <div class="modal-content" style="max-width:520px;">
+            <div class="modal-content" style="max-width:540px;">
                 <span class="close-modal" onclick="tutupModalPemulangan()">&times;</span>
                 <h3 style="color:#4f46e5; border-bottom:2px solid #4f46e5; padding-bottom:6px; margin-top:0;">
-                    🔄 Bahagian F: Pengesahan Pemulangan
+                    🔄 Bahagian F: Pengakuan Kebersihan Makmal & Pengesahan Pemulangan
                 </h3>
                 <p style="font-size:12px; color:#64748b; margin-top:0;">
-                    Khusus untuk Staf / Pegawai Makmal mengesahkan pemulangan alat radas, peralatan makmal, atau baki bahan kimia.
+                    Khusus untuk Staf / Pegawai Makmal mengesahkan pemulangan alat radas, peralatan makmal, baki bahan kimia, serta kebersihan ruang kerja.
                 </p>
 
                 <form id="formPemulanganAdmin" onsubmit="simpanPemulanganAdmin(event)">
                     <input type="hidden" id="pulangIdAdmin">
+
+                    <!-- KOTAK PENGAKUAN PEMULANGAN PEMOHON -->
+                    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #4f46e5; padding:10px 12px; border-radius:6px; margin-bottom:14px; font-size:12px; color:#334155; line-height:1.5;">
+                        <strong style="display:block; color:#312e81; margin-bottom:3px;">Pengakuan Pemohon:</strong>
+                        "Saya mengaku telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."
+                    </div>
 
                     <div style="margin-bottom:12px;">
                         <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Tarikh Pemulangan *</label>
@@ -258,9 +264,9 @@
                         <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Status Pemulangan *</label>
                         <select id="pulangStatusAdmin" required style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px; font-weight:bold;">
                             <option value="Belum Dipulangkan">Belum Dipulangkan</option>
-                            <option value="Dipulangkan Lengkap & Baik">Dipulangkan Lengkap & Baik</option>
+                            <option value="Dipulangkan Lengkap & Baik">Lengkap (Dipulangkan, Bersih & Sisa Dilupuskan)</option>
                             <option value="Dipulangkan Sebahagian">Dipulangkan Sebahagian</option>
-                            <option value="Rosak / Pecah / Hilang">Rosak / Pecah / Hilang</option>
+                            <option value="Rosak / Pecah / Hilang">Rosak / Pecah / Hilang (Wajib Isi Catatan)</option>
                         </select>
                     </div>
 
@@ -269,9 +275,17 @@
                         <input type="text" id="pulangPegawaiAdmin" required placeholder="Contoh: Pn. Nurhaslina / En. Ahmad" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px;">
                     </div>
 
-                    <div style="margin-bottom:16px;">
-                        <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Catatan Pemulangan (Jika Ada)</label>
+                    <div style="margin-bottom:14px;">
+                        <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Catatan Pemulangan (Wajib jika Rosak / Pecah / Hilang)</label>
                         <textarea id="pulangCatatanAdmin" rows="3" placeholder="Nyatakan jika terdapat alat radas rosak/pecah, baki bahan kimia, atau nota tambahan..." style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px; font-family:Arial;"></textarea>
+                    </div>
+
+                    <!-- CHECKBOX PENGESAHAN STAF MAKMAL (WAJIB) -->
+                    <div style="background:#f0fdf4; border:1px solid #86efac; padding:10px 12px; border-radius:6px; margin-bottom:14px; font-size:12px; color:#166534;">
+                        <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; line-height:1.5;">
+                            <input type="checkbox" id="sahBersihAdmin" required style="margin-top:3px;">
+                            <span>Saya telah menyemak dan mengesahkan bahawa pemohon telah <strong>membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam</strong>.</span>
+                        </label>
                     </div>
 
                     <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px solid #e2e8f0; padding-top:12px;">
@@ -719,6 +733,7 @@
             document.getElementById('pulangStatusAdmin').value = rekod.status_pemulangan || 'Dipulangkan Lengkap & Baik';
             document.getElementById('pulangPegawaiAdmin').value = rekod.pegawai_penerima || '';
             document.getElementById('pulangCatatanAdmin').value = rekod.catatan_pemulangan || '';
+            document.getElementById('sahBersihAdmin').checked = false;
 
             document.getElementById('modalPemulangan').style.display = 'block';
         }
@@ -730,12 +745,20 @@
         async function simpanPemulanganAdmin(e) {
             e.preventDefault();
             const id = document.getElementById('pulangIdAdmin').value;
+            const statusDipilih = document.getElementById('pulangStatusAdmin').value;
+            const catatanDipilih = document.getElementById('pulangCatatanAdmin').value.trim();
+
+            if (statusDipilih === 'Rosak / Pecah / Hilang' && !catatanDipilih) {
+                alert("⚠️ Sila masukkan catatan pemulangan (contoh: senarai item rosak/pecah/hilang) sebelum menyimpan!");
+                document.getElementById('pulangCatatanAdmin').focus();
+                return;
+            }
 
             const payload = {
                 tarikh_pemulangan: document.getElementById('pulangTarikhAdmin').value || null,
-                status_pemulangan: document.getElementById('pulangStatusAdmin').value,
+                status_pemulangan: statusDipilih,
                 pegawai_penerima: document.getElementById('pulangPegawaiAdmin').value.trim() || null,
-                catatan_pemulangan: document.getElementById('pulangCatatanAdmin').value.trim() || null
+                catatan_pemulangan: catatanDipilih || null
             };
 
             const { error } = await supabaseClient
@@ -880,7 +903,10 @@
                 <ul style="margin-top:0; font-size:13px;">${(rekod.senarai_peralatan || []).map(p => `<li><strong>${p.nama}</strong> - ${p.kuantiti} unit ${p.tarikh_mohon ? `<span style="background:#f1f5f9; color:#475569; padding:1px 6px; border-radius:4px; font-size:11px;">(📅 ${p.tarikh_mohon})</span>` : ''}</li>`).join('') || 'Tiada'}</ul>
 
                 <div style="background:#eef2ff; padding:12px; border-radius:6px; margin-top:15px; font-size:13px; border:1px solid #c7d2fe;">
-                    <h4 style="margin:0 0 6px 0; color:#3730a3;">🔄 Bahagian F: Pengesahan Pemulangan</h4>
+                    <h4 style="margin:0 0 6px 0; color:#3730a3;">🔄 Bahagian F: Pengakuan Kebersihan Makmal & Pengesahan Pemulangan</h4>
+                    <p style="margin:0 0 8px 0; font-size:12px; font-style:italic; color:#334155; background:#ffffff; padding:8px 10px; border-radius:4px; border:1px solid #e0e7ff; line-height:1.5;">
+                        "Saya mengaku telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."
+                    </p>
                     <p style="margin:3px 0;"><strong>Status Pemulangan:</strong> ${rekod.status_pemulangan || 'Belum Dipulangkan'}</p>
                     <p style="margin:3px 0;"><strong>Tarikh Pemulangan:</strong> ${rekod.tarikh_pemulangan || '-'}</p>
                     <p style="margin:3px 0;"><strong>Pegawai Penerima:</strong> ${rekod.pegawai_penerima || '-'}</p>
