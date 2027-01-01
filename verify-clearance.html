@@ -73,7 +73,8 @@
             }
 
             const idRujukan = janaIDRujukan(r.id, r.created_at, r.tujuan);
-            const isSah = (r.status_pemulangan === 'Dipulangkan Lengkap & Baik');
+            const isSah = (r.status_pemulangan === 'Dipulangkan Lengkap & Baik' || r.status_pemulangan === 'Rosak / Pecah / Hilang');
+            const adaCatatanRosak = (r.status_pemulangan === 'Rosak / Pecah / Hilang');
 
             if (isSah) {
                 kad.innerHTML = `
@@ -103,8 +104,15 @@
                         </div>
                         <div class="flex justify-between border-b border-slate-100 pb-2">
                             <span class="text-xs text-slate-500">Status Clearance</span>
-                            <span class="font-bold text-emerald-700 text-xs text-right">Pulang Lengkap, Bersih & Sisa Dilupuskan</span>
+                            <span class="font-bold ${adaCatatanRosak ? 'text-amber-700' : 'text-emerald-700'} text-xs text-right">
+                                ${adaCatatanRosak ? 'Diluluskan (Dengan Catatan)' : 'Pulang Lengkap, Bersih & Sisa Dilupuskan'}
+                            </span>
                         </div>
+                        ${r.catatan_pemulangan ? `
+                        <div class="border-b border-slate-100 pb-2">
+                            <span class="text-xs text-slate-500 block">Catatan Pegawai Makmal</span>
+                            <span class="font-medium text-slate-800 text-xs leading-relaxed">${r.catatan_pemulangan}</span>
+                        </div>` : ''}
                         <div class="flex justify-between border-b border-slate-100 pb-2">
                             <span class="text-xs text-slate-500">Disahkan Oleh</span>
                             <span class="font-bold text-slate-900 text-right">${r.pegawai_penerima || 'Pegawai Makmal FKK'}</span>
