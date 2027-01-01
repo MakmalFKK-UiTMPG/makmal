@@ -302,7 +302,7 @@
                 }
 
                 // Lencana Status Pemulangan (Bahagian F - 3 Pilihan Status)
-                const sp = r.status_pemulangan || 'Tiada Pemulangan';
+                const sp = r.status_pemulangan || 'Belum Dipulangkan';
                 const isClearanceSah = (sp === 'Dipulangkan Lengkap & Baik' || sp === 'Dipulangkan Sebahagian');
 
                 let pulangBadgeHTML = '';
@@ -312,7 +312,7 @@
                     } else if (sp === 'Dipulangkan Sebahagian') {
                         pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⚠️ Dipulangkan Sebahagian</span></div>`;
                     } else {
-                        pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">🔒 Tiada Pemulangan</span></div>`;
+                        pulangBadgeHTML = `<div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">🔒 Belum Dipulangkan</span></div>`;
                     }
                 }
 
