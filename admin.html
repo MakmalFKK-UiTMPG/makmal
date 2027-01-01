@@ -263,10 +263,9 @@
                     <div style="margin-bottom:12px;">
                         <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Status Pemulangan *</label>
                         <select id="pulangStatusAdmin" required style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px; font-weight:bold;">
-                            <option value="Belum Dipulangkan">Belum Dipulangkan</option>
-                            <option value="Dipulangkan Lengkap & Baik">Lengkap (Dipulangkan, Bersih & Sisa Dilupuskan)</option>
-                            <option value="Dipulangkan Sebahagian">Dipulangkan Sebahagian</option>
-                            <option value="Rosak / Pecah / Hilang">Rosak / Pecah / Hilang (Wajib Isi Catatan)</option>
+                            <option value="Dipulangkan Lengkap & Baik">1. Dipulangkan Lengkap & Baik</option>
+                            <option value="Dipulangkan Sebahagian">2. Dipulangkan Sebahagian (Wajib Isi Catatan)</option>
+                            <option value="Tiada Pemulangan">3. Tiada Pemulangan</option>
                         </select>
                     </div>
 
@@ -276,8 +275,8 @@
                     </div>
 
                     <div style="margin-bottom:14px;">
-                        <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Catatan Pemulangan (Wajib jika Rosak / Pecah / Hilang)</label>
-                        <textarea id="pulangCatatanAdmin" rows="3" placeholder="Nyatakan jika terdapat alat radas rosak/pecah, baki bahan kimia, atau nota tambahan..." style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px; font-family:Arial;"></textarea>
+                        <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Catatan Pemulangan (Wajib jika Dipulangkan Sebahagian)</label>
+                        <textarea id="pulangCatatanAdmin" rows="3" placeholder="Nyatakan jika terdapat alat radas pecah/rosak/hilang, baki bahan kimia, atau nota tambahan..." style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px; font-family:Arial;"></textarea>
                     </div>
 
                     <!-- CHECKBOX PENGESAHAN STAF MAKMAL (WAJIB) -->
@@ -679,15 +678,15 @@
                 const st = r.status || 'Menunggu';
                 const isLulus = (st.toLowerCase() === 'lulus');
 
-                // Lencana Status Pemulangan (Bahagian F)
+                // Lencana Status Pemulangan (Bahagian F - 3 Pilihan Status)
                 let pulangHTML = '';
                 if (isLulus) {
-                    const sp = r.status_pemulangan || 'Belum Dipulangkan';
+                    const sp = r.status_pemulangan || 'Tiada Pemulangan';
                     let pulangClass = 'pulang-belum';
                     let pulangIkon = '📦';
                     if (sp === 'Dipulangkan Lengkap & Baik') { pulangClass = 'pulang-lengkap'; pulangIkon = '🔄'; }
                     else if (sp === 'Dipulangkan Sebahagian') { pulangClass = 'pulang-sebahagian'; pulangIkon = '⚠️'; }
-                    else if (sp === 'Rosak / Pecah / Hilang') { pulangClass = 'pulang-rosak'; pulangIkon = '🚨'; }
+                    else if (sp === 'Tiada Pemulangan') { pulangClass = 'pulang-rosak'; pulangIkon = '🔒'; }
 
                     pulangHTML = `<span class="pulang-badge ${pulangClass}">${pulangIkon} ${sp}</span>`;
                     if (r.pegawai_penerima) {
@@ -748,8 +747,8 @@
             const statusDipilih = document.getElementById('pulangStatusAdmin').value;
             const catatanDipilih = document.getElementById('pulangCatatanAdmin').value.trim();
 
-            if (statusDipilih === 'Rosak / Pecah / Hilang' && !catatanDipilih) {
-                alert("⚠️ Sila masukkan catatan pemulangan (contoh: senarai item rosak/pecah/hilang) sebelum menyimpan!");
+            if (statusDipilih === 'Dipulangkan Sebahagian' && !catatanDipilih) {
+                alert("⚠️ Sila masukkan catatan pemulangan (contoh: senarai item pecah, rosak, atau hilang) sebelum menyimpan!");
                 document.getElementById('pulangCatatanAdmin').focus();
                 return;
             }
@@ -907,7 +906,7 @@
                     <p style="margin:0 0 8px 0; font-size:12px; font-style:italic; color:#334155; background:#ffffff; padding:8px 10px; border-radius:4px; border:1px solid #e0e7ff; line-height:1.5;">
                         "Saya mengaku telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."
                     </p>
-                    <p style="margin:3px 0;"><strong>Status Pemulangan:</strong> ${rekod.status_pemulangan || 'Belum Dipulangkan'}</p>
+                    <p style="margin:3px 0;"><strong>Status Pemulangan:</strong> ${rekod.status_pemulangan || 'Tiada Pemulangan'}</p>
                     <p style="margin:3px 0;"><strong>Tarikh Pemulangan:</strong> ${rekod.tarikh_pemulangan || '-'}</p>
                     <p style="margin:3px 0;"><strong>Pegawai Penerima:</strong> ${rekod.pegawai_penerima || '-'}</p>
                     <p style="margin:3px 0;"><strong>Catatan Pemulangan:</strong> ${rekod.catatan_pemulangan || '-'}</p>
