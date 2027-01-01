@@ -271,7 +271,7 @@
 
                     <div style="margin-bottom:12px;">
                         <label style="display:block; font-weight:bold; font-size:13px; color:#2c3e50; margin-bottom:4px;">Nama Pegawai Penerima *</label>
-                        <input type="text" id="pulangPegawaiAdmin" required placeholder="Contoh: Pn. Nurhaslina / En. Ahmad" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px;">
+                        <input type="text" id="pulangPegawaiAdmin" required placeholder="Contoh: Mohd Redzuan Mohd Yusof" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:5px; font-size:13px;">
                     </div>
 
                     <div style="margin-bottom:14px;">
@@ -310,6 +310,13 @@
             "UV-VIS", "FTIR", "SEM", "TGA", "DSC", "ICP_OES", "ICP-OES", 
             "Vacuum Furnace", "Muffle Furnace", "Soxhlet Extractor"
         ];
+
+        function formatNamaPegawai(nama) {
+            const bersih = String(nama || '').trim();
+            if (!bersih) return 'Mohd Redzuan Mohd Yusof';
+            if (bersih.toLowerCase().includes('redzuan')) return 'Mohd Redzuan Mohd Yusof';
+            return bersih;
+        }
 
         function formatTarikhMasa(timestamp) {
             if (!timestamp) return '';
@@ -690,7 +697,7 @@
 
                     pulangHTML = `<span class="pulang-badge ${pulangClass}">${pulangIkon} ${sp}</span>`;
                     if (r.pegawai_penerima) {
-                        pulangHTML += `<span class="tarikh-badge">👤 ${r.pegawai_penerima}</span>`;
+                        pulangHTML += `<span class="tarikh-badge">👤 ${formatNamaPegawai(r.pegawai_penerima)}</span>`;
                     }
                 }
 
@@ -730,7 +737,7 @@
             const tarikhHariIni = new Date().toISOString().split('T')[0];
             document.getElementById('pulangTarikhAdmin').value = rekod.tarikh_pemulangan || tarikhHariIni;
             document.getElementById('pulangStatusAdmin').value = rekod.status_pemulangan || 'Dipulangkan Lengkap & Baik';
-            document.getElementById('pulangPegawaiAdmin').value = rekod.pegawai_penerima || '';
+            document.getElementById('pulangPegawaiAdmin').value = formatNamaPegawai(rekod.pegawai_penerima);
             document.getElementById('pulangCatatanAdmin').value = rekod.catatan_pemulangan || '';
             document.getElementById('sahBersihAdmin').checked = false;
 
@@ -756,7 +763,7 @@
             const payload = {
                 tarikh_pemulangan: document.getElementById('pulangTarikhAdmin').value || null,
                 status_pemulangan: statusDipilih,
-                pegawai_penerima: document.getElementById('pulangPegawaiAdmin').value.trim() || null,
+                pegawai_penerima: formatNamaPegawai(document.getElementById('pulangPegawaiAdmin').value),
                 catatan_pemulangan: catatanDipilih || null
             };
 
@@ -902,13 +909,13 @@
                 <ul style="margin-top:0; font-size:13px;">${(rekod.senarai_peralatan || []).map(p => `<li><strong>${p.nama}</strong> - ${p.kuantiti} unit ${p.tarikh_mohon ? `<span style="background:#f1f5f9; color:#475569; padding:1px 6px; border-radius:4px; font-size:11px;">(📅 ${p.tarikh_mohon})</span>` : ''}</li>`).join('') || 'Tiada'}</ul>
 
                 <div style="background:#eef2ff; padding:12px; border-radius:6px; margin-top:15px; font-size:13px; border:1px solid #c7d2fe;">
-                    <h4 style="margin:0 0 6px 0; color:#3730a3;">🔄 Bahagian F: Pengakuan Kebersihan Makmal & Pengesahan Pemulangan</h4>
+                    <h4 style="margin:0 0 6px 0; color:#3730a3;">🔄 Bahagian F: Pengakuan Pembersihan Makmal & Pengesahan Pemulangan</h4>
                     <p style="margin:0 0 8px 0; font-size:12px; font-style:italic; color:#334155; background:#ffffff; padding:8px 10px; border-radius:4px; border:1px solid #e0e7ff; line-height:1.5;">
-                        "Saya mengaku telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."
+                        "Saya telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."
                     </p>
                     <p style="margin:3px 0;"><strong>Status Pemulangan:</strong> ${rekod.status_pemulangan || 'Tiada Pemulangan'}</p>
                     <p style="margin:3px 0;"><strong>Tarikh Pemulangan:</strong> ${rekod.tarikh_pemulangan || '-'}</p>
-                    <p style="margin:3px 0;"><strong>Pegawai Penerima:</strong> ${rekod.pegawai_penerima || '-'}</p>
+                    <p style="margin:3px 0;"><strong>Pegawai Penerima:</strong> ${rekod.pegawai_penerima ? formatNamaPegawai(rekod.pegawai_penerima) : '-'}</p>
                     <p style="margin:3px 0;"><strong>Catatan Pemulangan:</strong> ${rekod.catatan_pemulangan || '-'}</p>
                 </div>
 
