@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengesahan Digital Lab Clearance - FKK UiTM PG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 min-h-screen flex items-center justify-center p-4">
+
+    <div id="kadPengesahan" class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+        <!-- LOADING STATE -->
+        <div class="p-10 text-center text-slate-500 text-sm">
+            <div class="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="font-semibold">Sedang menyemak rekod pengesahan makmal...</p>
+        </div>
+    </div>
+
+    <script>
+        const supabaseUrl = 'https://mxrtxeczzebkrzayacwy.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im14cnR4ZWN6emVia3J6YXlhY3d5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNTU5MDIsImV4cCI6MjEwMjgzMTkwMn0.nsZRuzUpelmfaMiw5fozucrc2XsaaZFxm8Mu28G3wzw';
+        const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        function janaIDRujukan(idDb, createdDateStr, tujuanStr) {
+            const tujuanUpper = String(tujuanStr || '').toUpperCase();
+            const d = createdDateStr ? new Date(createdDateStr) : new Date();
+            const tahun = d.getFullYear();
+            const bulan = d.getMonth() + 1;
+            const numPadded = String(idDb).padStart(3, '0');
+
+            if (tujuanUpper.includes('FYP') || tujuanUpper.includes('PROJEK TAHUN AKHIR')) {
+                const kodSem = (bulan >= 3 && bulan <= 7) ? `${tahun}2` : `${tahun}4`;
+                return `FYP-${kodSem}/${numPadded}`;
+            } else if (tujuanUpper.includes('RESEARCH') || tujuanUpper.includes('PENYELIDIKAN')) {
+                return `R-${tahun}/${numPadded}`;
+            } else if (tujuanUpper.includes('LATIHAN INDUSTRI') || tujuanUpper.includes('INTERNSHIP') || tujuanUpper === 'LI' || tujuanUpper.includes(' LI') || tujuanUpper.includes('LI ')) {
+                return `LI-${tahun}/${numPadded}`;
+            } else {
+                return `LAIN-${tahun}/${numPadded}`;
+            }
+        }
+
+        async function semakPengesahan() {
+            const kad = document.getElementById('kadPengesahan');
+            const params = new URLSearchParams(window.location.search);
+            const rekodId = params.get('id');
+
+            if (!rekodId) {
+                kad.innerHTML = `
+                    <div class="p-8 text-center">
+                        <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">⚠️</div>
+                        <h2 class="text-lg font-bold text-slate-900">Pautan Tidak Lengkap</h2>
+                        <p class="text-xs text-slate-500 mt-1">Tiada ID rekod dikesan. Sila imbas semula QR code pada borang rasmi pelajar.</p>
+                    </div>`;
+                return;
+            }
+
+            const { data: r, error } = await supabaseClient
+                .from('permohonan_bahan_radas')
+                .select('*')
+                .eq('id', rekodId)
+                .single();
+
+            if (error || !r) {
+                kad.innerHTML = `
+                    <div class="p-8 text-center">
+                        <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">❌</div>
+                        <h2 class="text-lg font-bold text-slate-900">Rekod Tidak Ditemui</h2>
+                        <p class="text-xs text-slate-500 mt-1">Rekod permohonan ini tidak wujud atau telah dipadam dari sistem makmal.</p>
+                    </div>`;
+                return;
+            }
+
+            const idRujukan = janaIDRujukan(r.id, r.created_at, r.tujuan);
+            const isSah = (r.status_pemulangan === 'Dipulangkan Lengkap & Baik');
+
+            if (isSah) {
+                kad.innerHTML = `
+                    <div class="bg-emerald-600 p-6 text-center text-white">
+                        <div class="w-16 h-16 bg-white text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl shadow-md">✓</div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest bg-emerald-700/60 px-3 py-1 rounded-full">Pengesahan Rasmi</span>
+                        <h1 class="text-xl font-extrabold mt-2 tracking-tight">LAB CLEARANCE APPROVED</h1>
+                        <p class="text-xs text-emerald-100 mt-1">Fakulti Kejuruteraan Kimia UiTM Pasir Gudang</p>
+                    </div>
+
+                    <div class="p-6 space-y-3 text-sm">
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs text-slate-500">ID Rujukan PM</span>
+                            <span class="font-mono font-bold text-emerald-700">${idRujukan}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs text-slate-500">Nama Pelajar</span>
+                            <span class="font-bold text-slate-900 text-right">${r.nama_pemohon}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs text-slate-500">No. Pelajar / ID</span>
+                            <span class="font-semibold text-slate-700">${r.no_id}</span>
+                        </div>
+                        <div class="border-b border-slate-100 pb-2">
+                            <span class="text-xs text-slate-500 block">Tajuk Projek</span>
+                            <span class="font-medium text-slate-800 text-xs leading-relaxed">${r.tajuk_projek || '-'}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs text-slate-500">Status Clearance</span>
+                            <span class="font-bold text-emerald-700 text-xs text-right">Pulang Lengkap, Bersih & Sisa Dilupuskan</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs text-slate-500">Disahkan Oleh</span>
+                            <span class="font-bold text-slate-900 text-right">${r.pegawai_penerima || 'Pegawai Makmal FKK'}</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-2">
+                            <span class="text-xs text-slate-500">Tarikh Pengesahan</span>
+                            <span class="font-semibold text-slate-700">${r.tarikh_pemulangan || '-'}</span>
+                        </div>
+
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 mt-2">
+                            <p class="text-[11px] font-bold text-emerald-900 mb-1">Skop Pengakuan & Pengesahan:</p>
+                            <p class="text-[11px] italic text-slate-700 leading-relaxed">
+                                "Saya mengaku telah membersihkan kawasan kerja/makmal, menyimpan semula peralatan/radas ke tempat asal, mengasingkan serta melupuskan sisa bahan kimia/projek mengikut prosedur yang ditetapkan, dan memulangkan semua item yang dipinjam dalam keadaan baik untuk disemak oleh staf makmal."
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 px-6 py-4 text-center border-t border-slate-100">
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Rekod ini disahkan secara langsung (<em>live</em>) dari pangkalan data Portal Makmal FKK UiTM Pasir Gudang.
+                        </p>
+                    </div>
+                `;
+            } else {
+                kad.innerHTML = `
+                    <div class="bg-amber-500 p-6 text-center text-white">
+                        <div class="w-16 h-16 bg-white text-amber-500 rounded-full flex items-center justify-center mx-auto mb-3 text-3xl shadow-md">⏳</div>
+                        <h1 class="text-xl font-extrabold tracking-tight">BELUM DISAHKAN</h1>
+                        <p class="text-xs text-amber-50 mt-1">Fakulti Kejuruteraan Kimia UiTM Pasir Gudang</p>
+                    </div>
+                    <div class="p-6 text-center space-y-2">
+                        <p class="text-sm font-bold text-slate-800">${r.nama_pemohon} (${r.no_id})</p>
+                        <p class="text-xs text-slate-500">ID Rujukan: <span class="font-mono font-semibold">${idRujukan}</span></p>
+                        <div class="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
+                            Status semasa: <strong>${r.status_pemulangan || 'Belum Dipulangkan'}</strong><br>
+                            Sila rujuk staf makmal bertugas untuk melengkapkan proses pemulangan dan kebersihan makmal.
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        window.onload = semakPengesahan;
+    </script>
+</body>
+</html>
